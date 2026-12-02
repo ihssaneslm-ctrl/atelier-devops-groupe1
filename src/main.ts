@@ -82,7 +82,7 @@ import { NotesComponent } from './notes.component';
 })
 export class App {
   @ViewChild(CalendarComponent) calendarComponent!: CalendarComponent;
-  selectedDate: string = '';
+  selectedDate = '';
 
   onDateSelected(date: string) {
     this.selectedDate = date;

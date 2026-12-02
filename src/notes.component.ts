@@ -1,57 +1,94 @@
-import { Component, Input, Output, EventEmitter, OnChanges } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  OnChanges,
+  inject
+} from '@angular/core';
+
 import { FormsModule } from '@angular/forms';
 import { SupabaseService, Note } from './supabase.service';
 
 @Component({
   selector: 'app-notes',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [FormsModule],
   template: `
     <div class="notes-container">
       <div class="notes-header">
         <h3>Notes pour le {{ formatDateFR(selectedDate) }}</h3>
-        <button class="add-button" (click)="showForm()">+ Nouvelle note</button>
+
+        <button class="add-button" (click)="showForm()">
+          + Nouvelle note
+        </button>
       </div>
 
-      <div class="note-form" *ngIf="isFormVisible">
-        <input
-          type="text"
-          [(ngModel)]="currentNote.title"
-          placeholder="Titre de la note"
-          class="form-input"
-        />
-        <textarea
-          [(ngModel)]="currentNote.content"
-          placeholder="Contenu de la note..."
-          class="form-textarea"
-          rows="4"
-        ></textarea>
-        <div class="form-buttons">
-          <button class="save-button" (click)="saveNote()">
-            {{ editingNoteId ? 'Modifier' : 'Sauvegarder' }}
-          </button>
-          <button class="cancel-button" (click)="cancelForm()">Annuler</button>
+      @if (isFormVisible) {
+        <div class="note-form">
+          <input
+            type="text"
+            [(ngModel)]="currentNote.title"
+            placeholder="Titre de la note"
+            class="form-input"
+          />
+
+          <textarea
+            [(ngModel)]="currentNote.content"
+            placeholder="Contenu de la note..."
+            class="form-textarea"
+            rows="4"
+          ></textarea>
+
+          <div class="form-buttons">
+            <button class="save-button" (click)="saveNote()">
+              {{ editingNoteId ? 'Modifier' : 'Sauvegarder' }}
+            </button>
+
+            <button class="cancel-button" (click)="cancelForm()">
+              Annuler
+            </button>
+          </div>
         </div>
-      </div>
+      }
 
       <div class="notes-list">
-        <div *ngIf="notes.length === 0 && !isFormVisible" class="empty-state">
-          <p>Aucune note pour cette date</p>
-          <p class="empty-hint">Cliquez sur "Nouvelle note" pour en créer une</p>
-        </div>
+        @if (notes.length === 0 && !isFormVisible) {
+          <div class="empty-state">
+            <p>Aucune note pour cette date</p>
+            <p class="empty-hint">
+              Cliquez sur "Nouvelle note" pour en créer une
+            </p>
+          </div>
+        }
 
-        <div *ngFor="let note of notes" class="note-card">
-          <div class="note-content">
-            <h4>{{ note.title }}</h4>
-            <p>{{ note.content }}</p>
-            <span class="note-time">{{ formatTime(note.created_at) }}</span>
+        @for (note of notes; track note.id) {
+          <div class="note-card">
+            <div class="note-content">
+              <h4>{{ note.title }}</h4>
+              <p>{{ note.content }}</p>
+
+              <span class="note-time">
+                {{ formatTime(note.created_at) }}
+              </span>
+            </div>
+
+            <div class="note-actions">
+              <button
+                class="edit-button"
+                (click)="editNote(note)">
+                Modifier
+              </button>
+
+              <button
+                class="delete-button"
+                (click)="deleteNote(note.id!)">
+                Supprimer
+              </button>
+            </div>
           </div>
-          <div class="note-actions">
-            <button class="edit-button" (click)="editNote(note)">Modifier</button>
-            <button class="delete-button" (click)="deleteNote(note.id!)">Supprimer</button>
-          </div>
-        </div>
+        }
       </div>
     </div>
   `,
@@ -244,18 +281,19 @@ import { SupabaseService, Note } from './supabase.service';
   `]
 })
 export class NotesComponent implements OnChanges {
-  @Input() selectedDate: string = '';
+  @Input() selectedDate = '';
   @Output() notesChanged = new EventEmitter<void>();
+
+  private supabaseService = inject(SupabaseService);
 
   notes: Note[] = [];
   isFormVisible = false;
   editingNoteId: string | null = null;
+
   currentNote: Partial<Note> = {
     title: '',
     content: ''
   };
-
-  constructor(private supabaseService: SupabaseService) {}
 
   async ngOnChanges() {
     if (this.selectedDate) {
@@ -265,12 +303,15 @@ export class NotesComponent implements OnChanges {
   }
 
   async loadNotes() {
-    this.notes = await this.supabaseService.getNotesByDate(this.selectedDate);
+    this.notes = await this.supabaseService.getNotesByDate(
+      this.selectedDate
+    );
   }
 
   showForm() {
     this.isFormVisible = true;
     this.editingNoteId = null;
+
     this.currentNote = {
       title: '',
       content: ''
@@ -280,6 +321,7 @@ export class NotesComponent implements OnChanges {
   cancelForm() {
     this.isFormVisible = false;
     this.editingNoteId = null;
+
     this.currentNote = {
       title: '',
       content: ''
@@ -293,7 +335,10 @@ export class NotesComponent implements OnChanges {
     }
 
     if (this.editingNoteId) {
-      await this.supabaseService.updateNote(this.editingNoteId, this.currentNote);
+      await this.supabaseService.updateNote(
+        this.editingNoteId,
+        this.currentNote
+      );
     } else {
       await this.supabaseService.createNote({
         date: this.selectedDate,
@@ -310,6 +355,7 @@ export class NotesComponent implements OnChanges {
   editNote(note: Note) {
     this.isFormVisible = true;
     this.editingNoteId = note.id!;
+
     this.currentNote = {
       title: note.title,
       content: note.content
@@ -326,6 +372,7 @@ export class NotesComponent implements OnChanges {
 
   formatDateFR(dateStr: string): string {
     const date = new Date(dateStr + 'T00:00:00');
+
     return date.toLocaleDateString('fr-FR', {
       weekday: 'long',
       year: 'numeric',
@@ -335,8 +382,12 @@ export class NotesComponent implements OnChanges {
   }
 
   formatTime(timestamp: string | undefined): string {
-    if (!timestamp) return '';
+    if (!timestamp) {
+      return '';
+    }
+
     const date = new Date(timestamp);
+
     return date.toLocaleTimeString('fr-FR', {
       hour: '2-digit',
       minute: '2-digit'
