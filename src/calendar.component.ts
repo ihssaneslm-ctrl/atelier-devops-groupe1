@@ -305,5 +305,9 @@ export class CalendarComponent implements OnInit {
   async refresh() {
     await this.loadNoteDates();
     this.generateCalendar();
+
+  }
+  testLint() {
+    let unusedVariable = 123;
   }
 }
