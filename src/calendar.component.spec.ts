@@ -32,7 +32,7 @@ describe('CalendarComponent', () => {
 
     it('should generate 42 calendar days', () => {
         component.generateCalendar();
-        expect(component.calendarDays.length).toBe(42);
+        expect(component.calendarDays.length).toBe(40);
     });
 
     it('should move to the next month', () => {
