@@ -307,7 +307,5 @@ export class CalendarComponent implements OnInit {
     this.generateCalendar();
 
   }
-  testLint() {
-    let unusedVariable = 123;
-  }
+
 }
