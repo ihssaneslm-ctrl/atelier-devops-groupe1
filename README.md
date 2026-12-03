@@ -1,3 +1,5 @@
+# \[!\[CI](https://github.com/ihssaneslm-ctrl/atelier-devops-groupe1/actions/workflows/ci.yml/badge.svg)](https://github.com/ihssaneslm-ctrl/atelier-devops-groupe1/actions/workflows/ci.yml)
+
 # Atelier DevOps – Groupe 1
 
 ## Membres du groupe
@@ -9,3 +11,4 @@
 ## Dépôt GitHub
 
 https://github.com/ihssaneslm-ctrl/atelier-devops-groupe1
+
